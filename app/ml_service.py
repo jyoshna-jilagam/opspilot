@@ -1,0 +1,68 @@
+import json, logging
+from pathlib import Path
+import joblib, pandas as pd
+from ml.features import build_features, NUM, CAT
+from ml.anomaly_detection import detect_anomalies as _detect
+
+log = logging.getLogger(__name__)
+class ModelNotAvailable(Exception): ...
+class OrderNotFound(Exception): ...
+_cache = {}
+
+def load_artifacts(artifact_dir):
+    key = str(artifact_dir)
+    if key not in _cache:
+        d = Path(artifact_dir)
+        if not (d/"delivery_model.joblib").exists() or not (d/"model_metrics.json").exists():
+            raise ModelNotAvailable("Model artifacts missing. Run: python -m ml.train_delivery")
+        try:
+            _cache[key] = (joblib.load(d/"delivery_model.joblib"), json.loads((d/"model_metrics.json").read_text()))
+        except Exception as e:  # e.g. scikit-learn/xgboost version mismatch with the pickled model
+            log.error("Could not load model artifacts: %s", e)
+            raise ModelNotAvailable("Model artifacts could not be loaded (library version mismatch?). Run: python -m ml.train_delivery")
+    return _cache[key]
+
+def model_metrics(artifact_dir):
+    return load_artifacts(artifact_dir)[1]
+
+def risk_category(p, thr):
+    return "High" if p >= thr else "Medium" if p >= thr * 0.75 else "Low"
+
+_feat = {}
+
+def _order_features(engine, order_id, artifact_dir=None):
+    """Point-in-time features per order. Loaded from artifacts/order_features.joblib (written at training time);
+    falls back to computing from the DB (slow, ~20s) if that file is missing."""
+    key = (str(engine.url), str(artifact_dir))
+    if key not in _feat:
+        f = Path(artifact_dir) / "order_features.joblib" if artifact_dir else None
+        if f is not None and f.exists():
+            _feat[key] = joblib.load(f)
+        else:
+            cols = ["order_id", "seller_id", "purchase_ts", "approved_ts", "delivered_ts", "estimated_ts", "is_late", "freight_value", "item_value", "n_items", "total_weight_g", "seller_state", "customer_state", "category"]
+            df = pd.read_sql(f"select {','.join(cols)} from orders", engine, parse_dates=["purchase_ts", "approved_ts", "delivered_ts", "estimated_ts"]).sort_values("purchase_ts").reset_index(drop=True)
+            if df.empty:
+                raise OrderNotFound("No orders in database")
+            X = build_features(df); X.index = df.order_id.values; _feat[key] = X
+    X = _feat[key]
+    if order_id not in X.index:
+        raise OrderNotFound(f"Order '{order_id}' not found")
+    return X.loc[[order_id]]
+
+def predict_order(engine, artifact_dir, order_id):
+    model, info = load_artifacts(artifact_dir)
+    x = _order_features(engine, order_id, artifact_dir); thr = info["threshold"]
+    p = float(model.predict_proba(x)[0, 1])
+    factors = []
+    for c in NUM + CAT:  # occlusion: swap one feature for its reference value, measure probability change
+        x2 = x.copy(); x2[c] = info["reference"][c]
+        delta = p - float(model.predict_proba(x2)[0, 1])
+        factors.append({"feature": c, "value": x[c].iloc[0] if c in CAT else (None if pd.isna(x[c].iloc[0]) else round(float(x[c].iloc[0]), 2)),
+                        "impact": round(delta, 4)})
+    factors = sorted(factors, key=lambda f: -abs(f["impact"]))[:4]
+    return {"order_id": order_id, "risk_probability": round(p, 4), "risk_category": risk_category(p, thr), "threshold": thr,
+            "model": info["selected_model"], "contributing_factors": factors,
+            "note": "Prioritisation signal, not a guarantee. Model has modest discriminative power (see /api/ml/model-metrics)."}
+
+def anomalies(df, top=None):
+    return _detect(df, top=top)

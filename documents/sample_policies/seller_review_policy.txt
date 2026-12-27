@@ -1,0 +1,6 @@
+OpsPilot Sample Seller Review Policy
+1. Review seller performance over a sufficiently large and recent order sample.
+2. Compare delivery performance with relevant category and regional context.
+3. Investigate repeated patterns rather than acting on a single unusual order.
+4. An anomaly score indicates unusual behaviour relative to the reference data; it is not evidence of fraud or misconduct.
+5. Escalations require human review and supporting evidence.

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpsPilot — {{ page|title }}</title>
+<link href="/static/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"></head>
+<body data-page="{{ page }}"><div class="d-flex">
+<nav class="sidebar p-3"><h5 class="text-white mb-4">✈ OpsPilot</h5>
+{% for p,l,u in [('dashboard','Executive Dashboard','/'),('analytics','Business Analytics','/analytics'),('intelligence','ML Intelligence','/intelligence'),('assistant','AI Assistant','/assistant'),('actions','Decision Center','/actions-page')] %}
+<a class="nav-link {{ 'active' if page==p }}" href="{{u}}">{{l}}</a>{% endfor %}
+<div class="small text-secondary mt-4">Simulated scenario on historical Olist data (2017–2018). Not live operations.</div></nav>
+<main class="flex-grow-1 p-4"><div id="alert"></div>{% block content %}{% endblock %}</main></div>
+<script src="/static/vendor/plotly.min.js"></script><script src="{{ url_for('static', filename='js/app.js') }}"></script></body></html>

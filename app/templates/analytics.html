@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<h3>Business Analytics</h3>
+<div class="row g-2 mb-3"><div class="col-md-2"><input type="date" id="f-start" class="form-control"></div><div class="col-md-2"><input type="date" id="f-end" class="form-control"></div>
+<div class="col-md-3"><select id="f-cat" class="form-select"><option value="">All categories</option></select></div><div class="col-md-3"><select id="f-state" class="form-select"><option value="">All seller states</option></select></div>
+<div class="col-md-2"><button id="f-apply" class="btn btn-primary w-100">Apply</button></div></div>
+<div class="row g-3"><div class="col-lg-6"><div class="card p-3"><h6>Monthly orders</h6><div id="c-orders"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Monthly late delivery %</h6><div id="c-late"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>GMV by category</h6><div id="c-gmv"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Delivery duration (days)</h6><div id="c-days"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Monthly freight cost</h6><div id="c-freight"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Seller late % (min 30 orders)</h6><div id="c-sel"></div></div></div></div>{% endblock %}

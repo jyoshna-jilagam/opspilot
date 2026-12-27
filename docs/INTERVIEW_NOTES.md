@@ -1,0 +1,13 @@
+# Interview talking points
+- **Architecture:** Flask factory + service modules (analytics, ml_service, ai_assistant, rag); SQLAlchemy URL (PostgreSQL-ready); joblib artifacts; vanilla JS + Plotly (vendored, works offline).
+- **Data engineering:** 5 Olist tables joined to one order-level table; handled missing approval, orders without items, multi-seller orders (1,278), sparse 2016; translated categories.
+- **Leakage:** prediction time = order approval. Excluded delivery/handoff dates and status. Seller and platform late-rate history use only orders delivered *before* approval (searchsorted + cumulative sums; unit-tested against brute force).
+- **Chronological split:** 60/20/20; test untouched; final refit on train+val.
+- **Model comparison:** LogReg baseline, Random Forest, XGBoost. XGBoost chosen on validation PR-AUC. Random Forest overfit the early-2018 regime (test ROC-AUC 0.45) — good story about distribution shift.
+- **Imbalance & threshold:** 3.5–9.8% late; accuracy misleading; used PR-AUC, lift@top10%. Threshold = highest precision with validation recall ≥ 0.5 — and I report that it under-flags on test because the late rate dropped.
+- **Honesty:** modest model (test ROC-AUC 0.69, PR-AUC 0.07). I did not tune on test or inflate results.
+- **Assistant safety:** whitelisted tools, no free SQL/Python, validated args, source labels, human confirmation for actions, LLM optional with graceful fallback.
+- **RAG:** chunk per policy rule, retrieval with citations; SentenceTransformers+FAISS when available, TF-IDF fallback.
+- **Challenges:** degenerate F1 threshold (synthetic run), NaN not valid JSON, cold-start feature computation (20 s → background warm-up), CDN blocked → vendored JS.
+- **Trade-offs:** SQLite simplicity vs concurrency; occlusion explanations vs SHAP; deterministic intent router vs full LLM tool-calling.
+- **Limitations:** modest lift, shift, no auth, deployment unverified, no geo-distance features.

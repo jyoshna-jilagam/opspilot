@@ -1,0 +1,12 @@
+flowchart LR
+  CSV[Raw CSVs] --> P[prepare_data.py] --> DB[(SQLite)]
+  P --> T[train_delivery.py] --> A[(Model artifacts)]
+  B[Browser: Bootstrap + Plotly + fetch] <--> F[Flask routes.py]
+  F --> AN[analytics.py] --> DB
+  F --> ML[ml_service.py] --> A
+  ML --> DB
+  F --> AS[ai_assistant.py: whitelisted tools] --> AN
+  AS --> ML
+  AS --> R[rag.py policy index]
+  AS -.optional.-> LLM[LLM API]
+  F --> ACT[Actions + audit history] --> DB

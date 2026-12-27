@@ -1,0 +1,7 @@
+OpsPilot Sample Delivery Operations Policy
+1. Orders should be handed to the carrier within the internal processing target agreed for the seller.
+2. Orders predicted to have elevated late-delivery risk should be reviewed by an operations coordinator.
+3. A risk prediction is a prioritization signal, not a guarantee that an order will be late.
+4. When a delivery is delayed, verify the latest carrier scan and contact the seller or carrier through approved business channels.
+5. Do not promise a revised delivery date until the carrier confirms it.
+6. Record any operational intervention in the action log with an owner, status, and timestamp.

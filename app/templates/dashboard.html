@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h3>Executive Dashboard</h3>
+<p class="text-muted">GMV = sum of item prices on non-canceled orders (revenue proxy, excludes freight; not company revenue).</p>
+<div class="row g-3" id="kpis"><div class="col-12 loading">Loading…</div></div>
+<div class="row g-3 mt-2"><div class="col-lg-6"><div class="card p-3"><h6>Worst sellers by late rate</h6><div id="c-sellers"></div></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Worst categories by late rate</h6><div id="c-cats"></div></div></div></div>{% endblock %}

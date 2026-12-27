@@ -1,0 +1,128 @@
+{
+  "target": "is_late = delivered date > estimated date",
+  "prediction_time": "order approval (before carrier handoff)",
+  "split": {
+    "train": [
+      "2017-01-05",
+      "2018-03-03",
+      57722
+    ],
+    "val": [
+      "2018-03-03",
+      "2018-05-27",
+      19241
+    ],
+    "test": [
+      "2018-05-27",
+      "2018-08-29",
+      19241
+    ]
+  },
+  "late_rate": {
+    "train": 0.06886455770763314,
+    "val": 0.09791590873655215,
+    "test": 0.0349773920274414
+  },
+  "models": {
+    "logistic_regression": {
+      "val": {
+        "precision_top10pct": 0.25467775467775466,
+        "recall_top10pct": 0.26008492569002123,
+        "lift_top10pct": 2.6009844361755188,
+        "accuracy": 0.7491294631256171,
+        "precision": 0.19515226848974518,
+        "recall": 0.5,
+        "f1": 0.28073312472060796,
+        "roc_auc": 0.6953046838179179,
+        "pr_auc": 0.19326864148285908,
+        "threshold": 0.6337119691609947
+      },
+      "test": {
+        "precision_top10pct": 0.07588357588357589,
+        "recall_top10pct": 0.21693907875185736,
+        "lift_top10pct": 2.1695035417175093,
+        "accuracy": 0.7288602463489423,
+        "precision": 0.05883495145631068,
+        "recall": 0.45022288261515603,
+        "f1": 0.10407006697578568,
+        "roc_auc": 0.667725969937895,
+        "pr_auc": 0.06606508362636011,
+        "threshold": 0.6337119691609947
+      }
+    },
+    "random_forest": {
+      "val": {
+        "precision_top10pct": 0.30509355509355507,
+        "recall_top10pct": 0.31157112526539277,
+        "lift_top10pct": 3.1158731919082236,
+        "accuracy": 0.7958006340626786,
+        "precision": 0.23975566301857978,
+        "recall": 0.5,
+        "f1": 0.3241011525890246,
+        "roc_auc": 0.7396731520546358,
+        "pr_auc": 0.2774350479283717,
+        "threshold": 0.5329795018925254
+      },
+      "test": {
+        "precision_top10pct": 0.029625779625779627,
+        "recall_top10pct": 0.08469539375928678,
+        "lift_top10pct": 0.8469979580677948,
+        "accuracy": 0.907021464580843,
+        "precision": 0.025510204081632654,
+        "recall": 0.04457652303120357,
+        "f1": 0.03244997295835587,
+        "roc_auc": 0.45307861613679096,
+        "pr_auc": 0.03145597193809496,
+        "threshold": 0.5329795018925254
+      }
+    },
+    "xgboost": {
+      "val": {
+        "precision_top10pct": 0.341995841995842,
+        "recall_top10pct": 0.3492569002123142,
+        "lift_top10pct": 3.4927505285785543,
+        "accuracy": 0.8285432150096149,
+        "precision": 0.28554107305244014,
+        "recall": 0.5,
+        "f1": 0.36349604476172104,
+        "roc_auc": 0.758438793210691,
+        "pr_auc": 0.3136854868492227,
+        "threshold": 0.5743831992149353
+      },
+      "test": {
+        "precision_top10pct": 0.07640332640332641,
+        "recall_top10pct": 0.21842496285289748,
+        "lift_top10pct": 2.1843631550169444,
+        "accuracy": 0.9197027181539421,
+        "precision": 0.08396946564885496,
+        "recall": 0.13075780089153047,
+        "f1": 0.10226612434631029,
+        "roc_auc": 0.6892544443683328,
+        "pr_auc": 0.07224832705926756,
+        "threshold": 0.5743831992149353
+      }
+    }
+  },
+  "selected_model": "xgboost",
+  "threshold": 0.5743831992149353,
+  "selection_rule": "highest validation PR-AUC; threshold = highest-precision point with validation recall >= 0.5",
+  "reference": {
+    "est_days": 23.0,
+    "approval_lag_h": 0.33194444444444443,
+    "freight_value": 16.79,
+    "item_value": 86.9,
+    "freight_ratio": 0.2223492426407545,
+    "n_items": 1.0,
+    "total_weight_g": 800.0,
+    "purch_dow": 3.0,
+    "purch_month": 5.0,
+    "same_state": 0.0,
+    "seller_prior_late_rate": 0.02717391304347826,
+    "seller_prior_orders": 48.0,
+    "platform_late_30d": 0.045919706113880875,
+    "purch_hour": 15.0,
+    "category": "bed_bath_table",
+    "seller_state": "SP",
+    "customer_state": "SP"
+  }
+}
