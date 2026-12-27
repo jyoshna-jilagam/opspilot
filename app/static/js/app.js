@@ -78,7 +78,7 @@ const pages = {
         if (btn) btn.onclick = async e => { await api("/api/actions", {method: "POST", body: JSON.stringify({...r.proposed_action, confirmed: true})}); e.target.outerHTML = "✅ Action created in Decision Center"; };
       } catch (e) {}
     };
-    $("send").onclick = send; $("msg").onkeydown = e => e.key === "Enter" && send();
+    $("send").onclick = send; $("msg").onkeydown = e => { if (e.key === "Enter") send(); };   // returning false here would block typing
   },
   async actions() {
     const render = async () => {

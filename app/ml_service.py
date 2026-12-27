@@ -10,14 +10,27 @@ class ModelNotAvailable(Exception): ...
 class OrderNotFound(Exception): ...
 _cache = {}
 
+def model_file(d):
+    """Prefer XGBoost's native format: pickled boosters are not reliably portable between machines."""
+    native = Path(d) / "delivery_booster.ubj"
+    return native if native.exists() else Path(d) / "delivery_model.joblib"
+
+def _read_model(d):
+    f = model_file(d)
+    if f.suffix != ".ubj": return joblib.load(f)
+    from sklearn.pipeline import Pipeline
+    from xgboost import XGBClassifier
+    clf = XGBClassifier(); clf.load_model(f)
+    return Pipeline([("pre", joblib.load(d / "delivery_preprocessor.joblib")), ("clf", clf)])
+
 def load_artifacts(artifact_dir):
     key = str(artifact_dir)
     if key not in _cache:
         d = Path(artifact_dir)
-        if not (d/"delivery_model.joblib").exists() or not (d/"model_metrics.json").exists():
+        if not model_file(d).exists() or not (d/"model_metrics.json").exists():
             raise ModelNotAvailable("Model artifacts missing. Run: python -m ml.train_delivery")
         try:
-            _cache[key] = (joblib.load(d/"delivery_model.joblib"), json.loads((d/"model_metrics.json").read_text()))
+            _cache[key] = (_read_model(d), json.loads((d/"model_metrics.json").read_text()))
         except Exception as e:  # e.g. scikit-learn/xgboost version mismatch with the pickled model
             log.error("Could not load model artifacts: %s", e)
             raise ModelNotAvailable("Model artifacts could not be loaded (library version mismatch?). Run: python -m ml.train_delivery")
@@ -54,7 +67,7 @@ _ver = {}
 def model_version(artifact_dir):
     k = str(artifact_dir)
     if k not in _ver:
-        _ver[k] = hashlib.sha256((Path(artifact_dir) / "delivery_model.joblib").read_bytes()).hexdigest()[:12]
+        _ver[k] = hashlib.sha256(model_file(artifact_dir).read_bytes()).hexdigest()[:12]
     return _ver[k]
 
 def shap_contributions(model, X):

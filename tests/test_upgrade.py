@@ -51,3 +51,10 @@ def test_optional_basic_auth(tmp_path):
     c = create_app({"DATABASE_URL": f"sqlite:///{db.as_posix()}", "AUTH_USER": "u", "AUTH_PASSWORD": "p"}).test_client()
     assert c.get("/api/actions").status_code == 401 and c.get("/api/health").status_code == 200
     assert c.get("/api/actions", auth=("u", "p")).status_code == 200
+
+def test_native_model_loads_without_pickled_booster(tmp_path):
+    from app import ml_service
+    art = BASE / "ml" / "artifacts"
+    for n in ("delivery_booster.ubj", "delivery_preprocessor.joblib", "model_metrics.json"): shutil.copy(art / n, tmp_path / n)
+    (tmp_path / "delivery_model.joblib").write_bytes(b"corrupted")
+    assert ml_service.load_artifacts(tmp_path)[0].named_steps["clf"].n_features_in_ > 0

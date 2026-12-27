@@ -66,6 +66,8 @@ def main():
     final = pipe(cands[best]).fit(pd.concat([Xtr, Xva]), pd.concat([ytr, yva]))  # refit on train+val, test untouched
     info["reference"] = {c: float(pd.concat([Xtr, Xva])[c].median()) for c in NUM} | {c: pd.concat([Xtr, Xva])[c].mode()[0] for c in CAT}
     joblib.dump(final, art/"delivery_model.joblib")
+    from scripts.export_model import export
+    export(final, art)
     (art/"model_metrics.json").write_text(json.dumps(info, indent=2, default=float))
     log.info("Selected %s threshold=%.3f. Saved artifacts.", best, info["threshold"])
 

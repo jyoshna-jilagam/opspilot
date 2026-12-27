@@ -1,5 +1,5 @@
 {
- "model_version": "1897777ec3b2",
+ "model_version": "99d28afbf8ba",
  "test_rows": 19241,
  "calibration": {
   "brier": 0.1555,
