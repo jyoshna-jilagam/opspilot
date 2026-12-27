@@ -1,0 +1,132 @@
+{
+ "model_version": "1897777ec3b2",
+ "test_rows": 19241,
+ "calibration": {
+  "brier": 0.1555,
+  "brier_base_rate": 0.0338,
+  "mean_score": 0.355,
+  "late_rate": 0.035,
+  "bins": [
+   {
+    "range": [
+     0.0,
+     0.1
+    ],
+    "n": 494,
+    "mean_score": 0.078,
+    "observed_late": 0.0
+   },
+   {
+    "range": [
+     0.1,
+     0.2
+    ],
+    "n": 2777,
+    "mean_score": 0.157,
+    "observed_late": 0.012
+   },
+   {
+    "range": [
+     0.2,
+     0.3
+    ],
+    "n": 4347,
+    "mean_score": 0.252,
+    "observed_late": 0.029
+   },
+   {
+    "range": [
+     0.3,
+     0.4
+    ],
+    "n": 4532,
+    "mean_score": 0.349,
+    "observed_late": 0.038
+   },
+   {
+    "range": [
+     0.4,
+     0.5
+    ],
+    "n": 3555,
+    "mean_score": 0.447,
+    "observed_late": 0.042
+   },
+   {
+    "range": [
+     0.5,
+     0.6
+    ],
+    "n": 2191,
+    "mean_score": 0.546,
+    "observed_late": 0.04
+   },
+   {
+    "range": [
+     0.6,
+     0.7
+    ],
+    "n": 954,
+    "mean_score": 0.642,
+    "observed_late": 0.07
+   },
+   {
+    "range": [
+     0.7,
+     0.8
+    ],
+    "n": 354,
+    "mean_score": 0.736,
+    "observed_late": 0.079
+   },
+   {
+    "range": [
+     0.8,
+     0.9
+    ],
+    "n": 36,
+    "mean_score": 0.839,
+    "observed_late": 0.167
+   },
+   {
+    "range": [
+     0.9,
+     1.0
+    ],
+    "n": 1,
+    "mean_score": 0.91,
+    "observed_late": 1.0
+   }
+  ]
+ },
+ "drift": {
+  "method": "PSI, train+val vs test",
+  "psi": {
+   "est_days": 0.371,
+   "approval_lag_h": 0.058,
+   "freight_value": 0.282,
+   "item_value": 0.007,
+   "freight_ratio": 0.01,
+   "n_items": 0.0,
+   "total_weight_g": 0.023,
+   "purch_dow": 0.002,
+   "purch_month": 6.198,
+   "same_state": 0.0,
+   "seller_prior_late_rate": 0.307,
+   "seller_prior_orders": 0.06,
+   "platform_late_30d": 2.211,
+   "purch_hour": 0.002,
+   "category": 0.172,
+   "seller_state": 0.026,
+   "customer_state": 0.016
+  },
+  "major": [
+   "est_days",
+   "freight_value",
+   "purch_month",
+   "seller_prior_late_rate",
+   "platform_late_30d"
+  ]
+ },
+ "limitation": "Offline historical comparison only; there is no live data feed to monitor."
+}

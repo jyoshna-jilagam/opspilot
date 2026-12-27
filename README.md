@@ -2,9 +2,9 @@
 
 Operations dashboard + delivery-delay ML + anomaly detection + controlled AI assistant (with policy RAG) + action tracking, built on the **real public Olist Brazilian E-Commerce dataset (2017–2018, historical — not live data)**. The customer/operations-manager scenario is a **simulation**; no real company used this product.
 
-![Architecture](docs/architecture.png)
+Architecture: [docs/architecture.mmd](docs/architecture.mmd) (Mermaid).
 
-More docs: [`docs/FDE_DOCUMENTS.md`](docs/FDE_DOCUMENTS.md) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/INTERVIEW_NOTES.md`](docs/INTERVIEW_NOTES.md) · screenshots in `docs/screenshots/`.
+More docs: [`docs/FDE_DOCUMENTS.md`](docs/FDE_DOCUMENTS.md) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/INTERVIEW_NOTES.md`](docs/INTERVIEW_NOTES.md) · `docs/screenshots/` shows the UI before this upgrade.
 
 ## Data & attribution
 **Licensing:** code = MIT; the committed database/artifacts derived from Olist remain under the dataset licence (see `LICENSE`).
@@ -34,7 +34,7 @@ Orders 98,354 · GMV (revenue proxy) R$ 13.45M · AOV R$ 137.37 · late delivery
 ```
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m pytest -q          # 21 tests (uses the committed data/opspilot.db)
+python -m pytest -q          # 28 tests (uses the committed data/opspilot.db)
 python run.py                # open http://127.0.0.1:5000
 ```
 Rebuild from raw data (optional): `python -m ml.prepare_data` then `python -m ml.train_delivery` (~2 min; also regenerates `order_features.joblib`). Requires Python 3.11+ (tested on 3.13); versions are pinned because the saved model is a pickle — if you change scikit-learn/xgboost, retrain.
@@ -61,8 +61,8 @@ Optional LLM: set `$env:LLM_API_KEY="..."` (OpenAI-compatible; see `.env.example
 ## Anomaly detection
 Isolation Forest (5% contamination) on seller-level late rate, delivery days, freight/GMV, handoff days and volume (sellers with ≥10 orders). Returns score, status, metrics and a z-score explanation. **Anomaly ≠ fraud.**
 
-## Assistant & RAG
-Intent router → whitelisted tools (`get_business_kpis`, `get_delivery_metrics`, `predict_delivery_risk`, `detect_anomalies`, `search_business_docs`). `create_action` is exposed only as a *proposal*; a human must click confirm (`confirmed=true`). No SQL/Python from user text; message length and arguments validated. Replies are labelled `business_data`, `ml_model`, `policy_documents`, `general_suggestion` or `unavailable`. RAG: one chunk per policy rule, retrieval with source references; uses SentenceTransformers+FAISS if installed, otherwise TF-IDF (shown in `/api/health`). An optional LLM only rephrases tool facts; if it fails, the deterministic answer is returned with a warning.
+## Assistant, RAG and investigations
+See [docs/UPGRADE.md](docs/UPGRADE.md): hybrid BM25 + FAISS retrieval over three PDFs with page citations, seller investigation with human approval, SHAP, monitoring, security, evaluation results and limitations.
 
 ## API summary
 | Endpoint | Purpose | Input | Codes |

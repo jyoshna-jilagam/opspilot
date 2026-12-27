@@ -1,0 +1,330 @@
+{
+ "backend": "bm25+lsa-faiss",
+ "dev": {
+  "source_hit@4": "9/9",
+  "page_hit@4": "9/9",
+  "correct_abstentions": "3/3",
+  "details": [
+   {
+    "q": "Within how many hours must the grievance officer acknowledge a consumer complaint?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      4
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      4
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      7
+     ]
+    ]
+   },
+   {
+    "q": "Can a marketplace seller refuse to take back goods delivered late?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      8
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ]
+    ]
+   },
+   {
+    "q": "Can an e-commerce entity record consent using pre-ticked checkboxes?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "ecom_rules_2020.pdf",
+      4
+     ]
+    ]
+   },
+   {
+    "q": "What information about sellers must a marketplace display to users?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "ecom_rules_2020.pdf",
+      5
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      7
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      5
+     ]
+    ]
+   },
+   {
+    "q": "What is the limitation period for filing a complaint before the District Commission?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "cp_act_2019.pdf",
+      28
+     ],
+     [
+      "cp_act_2019.pdf",
+      22
+     ],
+     [
+      "cp_act_2019.pdf",
+      18
+     ],
+     [
+      "cp_act_2019.pdf",
+      19
+     ]
+    ]
+   },
+   {
+    "q": "What penalty can the Central Authority impose for a misleading advertisement?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "cp_act_2019.pdf",
+      14
+     ],
+     [
+      "cp_act_2019.pdf",
+      15
+     ],
+     [
+      "cp_act_2019.pdf",
+      13
+     ],
+     [
+      "cp_act_2019.pdf",
+      13
+     ]
+    ]
+   },
+   {
+    "q": "What are the four core functions of the NIST AI framework?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "nist_si_rmf_ipd.pdf",
+      25
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      23
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      26
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      23
+     ]
+    ]
+   },
+   {
+    "q": "What does NIST say about risk tolerance for AI systems?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "nist_si_rmf_ipd.pdf",
+      10
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      34
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      10
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      33
+     ]
+    ]
+   },
+   {
+    "q": "What should an operations coordinator review for elevated late-delivery risk?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "delivery_policy.txt",
+      null
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ]
+    ]
+   },
+   {
+    "q": "What is the carrier compensation amount per day of delay?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   },
+   {
+    "q": "What is the warehouse temperature requirement for frozen goods?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   },
+   {
+    "q": "How many vacation leaves does an employee get?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   }
+  ]
+ },
+ "heldout": {
+  "source_hit@4": "3/4",
+  "page_hit@4": "3/4",
+  "correct_abstentions": "4/4",
+  "details": [
+   {
+    "q": "Is an e-commerce entity allowed to charge cancellation fees to consumers?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "ecom_rules_2020.pdf",
+      4
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      8
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      4
+     ]
+    ]
+   },
+   {
+    "q": "May a seller pose as a consumer and post reviews?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "seller_review_policy.txt",
+      null
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      6
+     ],
+     [
+      "ecom_rules_2020.pdf",
+      8
+     ]
+    ]
+   },
+   {
+    "q": "How is a defect defined?",
+    "type": "answer",
+    "ok": false,
+    "page_ok": false,
+    "got": []
+   },
+   {
+    "q": "What does NIST say about human oversight of AI?",
+    "type": "answer",
+    "ok": true,
+    "page_ok": true,
+    "got": [
+     [
+      "nist_si_rmf_ipd.pdf",
+      40
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      30
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      30
+     ],
+     [
+      "nist_si_rmf_ipd.pdf",
+      40
+     ]
+    ]
+   },
+   {
+    "q": "What GST rate applies to electronics?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   },
+   {
+    "q": "What is the maximum number of sellers allowed per product listing?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   },
+   {
+    "q": "Which courier company should we use in Sao Paulo?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   },
+   {
+    "q": "What is the minimum seller rating required to stay on the marketplace?",
+    "type": "abstain",
+    "ok": true,
+    "got": []
+   }
+  ]
+ }
+}

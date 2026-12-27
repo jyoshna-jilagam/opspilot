@@ -1,0 +1,4 @@
+# only to rebuild documents/knowledge/chunks.json; also needs the Tesseract and poppler binaries
+-r requirements.txt
+pdfplumber==0.11.11
+pytesseract==0.3.13

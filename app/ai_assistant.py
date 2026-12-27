@@ -1,6 +1,7 @@
 """One controlled assistant. Intent router -> whitelisted tools -> grounded answer. LLM is optional (only rephrases tool output)."""
 import json, logging, re, urllib.request
-from . import analytics, ml_service
+from . import analytics, ml_service, investigation
+from .rag import cite
 
 log = logging.getLogger(__name__)
 ORDER_RE = re.compile(r"\b[0-9a-f]{32}\b", re.I)
@@ -33,15 +34,21 @@ def _llm_rephrase(cfg, question, facts):
 def chat(message, ctx):
     q = message.lower(); t = _tools(ctx); used, facts, source, text, proposed = [], None, "unavailable", "", None
     try:
+        if "seller" in q and investigation.HEX.search(q):
+            r = investigation.run(ctx, message)
+            if "error" in r: return _resp(r["error"], "unavailable", [], None, None, None)
+            out = _resp(investigation.summary(r), "investigation", list(investigation.TOOLS), r, None, None)
+            out["investigation_id"] = r["investigation_id"]; out["requires_confirmation"] = True
+            return out          # never sent to an external LLM: the sections must stay separated
         m = ORDER_RE.search(message)
         if m or "predict" in q:
             if not m: return _resp("Please include an order id (32-character Olist order_id).", "unavailable", [], None, None, None)
             facts = t["predict_delivery_risk"](m.group(0)); used = ["predict_delivery_risk"]; source = "ml_model"
             f = ", ".join(f"{x['feature']}={x['value']} ({x['impact']:+.2f})" for x in facts["contributing_factors"][:3])
             text = f"Order {facts['order_id']}: {facts['risk_probability']:.0%} late risk -> **{facts['risk_category']}**. Top factors: {f}. This is a prioritisation signal, not a guarantee."
-        elif any(w in q for w in ("policy", "procedure", "guideline", "rule", "what should we do when", "says")):
+        elif any(w in q for w in ("policy", "procedure", "guideline", "rule", "what should we do when", "says", "law", "legal", "nist", "consumer", "grievance", "refund", "complaint", "e-commerce", "trustworth", "framework")):
             facts = t["search_business_docs"](message); used = ["search_business_docs"]; source = "policy_documents" if facts else "unavailable"
-            text = "\n".join(f"- {c['text']} [{c['source']} #{c['chunk_id']}]" for c in facts) or "No matching policy text found."
+            text = "\n".join(f"- {c['text'][:400]} {cite(c)}" + (f" NOTE: {c['note']}" if c.get("note") else "") for c in facts) or "The indexed documents do not provide enough information to answer this."
         elif any(w in q for w in ("anomal", "unusual", "abnormal", "outlier")):
             facts = t["detect_anomalies"](); used = ["detect_anomalies"]; source = "business_data"
             text = "Flagged sellers (unusual != fraud):\n" + "\n".join(f"- {a['seller_id']} (score {a['anomaly_score']}): {a['explanation']}" for a in facts if a["status"] == "anomalous")

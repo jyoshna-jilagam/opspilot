@@ -1,4 +1,5 @@
-import json, logging
+import hashlib, json, logging
+from datetime import datetime, timezone
 from pathlib import Path
 import joblib, pandas as pd
 from ml.features import build_features, NUM, CAT
@@ -49,6 +50,29 @@ def _order_features(engine, order_id, artifact_dir=None):
         raise OrderNotFound(f"Order '{order_id}' not found")
     return X.loc[[order_id]]
 
+_ver = {}
+def model_version(artifact_dir):
+    k = str(artifact_dir)
+    if k not in _ver:
+        _ver[k] = hashlib.sha256((Path(artifact_dir) / "delivery_model.joblib").read_bytes()).hexdigest()[:12]
+    return _ver[k]
+
+def shap_contributions(model, X):
+    """XGBoost's built-in TreeSHAP (log-odds), one-hot columns summed back to source features. None for other models."""
+    clf, pre = model.named_steps["clf"], model.named_steps["pre"]
+    if not hasattr(clf, "get_booster"): return None
+    import xgboost as xgb
+    Z = pre.transform(X)
+    c = clf.get_booster().predict(xgb.DMatrix(Z), pred_contribs=True)[:, :-1]
+    names = pre.get_feature_names_out()
+    cols = {f: [i for i, n in enumerate(names) if n == f"num__{f}" or n.startswith(f"cat__{f}_")] for f in NUM + CAT}
+    return pd.DataFrame({f: c[:, i].sum(axis=1) for f, i in cols.items()}, index=X.index)
+
+def features_for(engine, artifact_dir, order_ids):
+    _order_features(engine, order_ids[0], artifact_dir)   # fills the cache
+    X = _feat[(str(engine.url), str(artifact_dir))]
+    return X.loc[X.index.intersection(order_ids)]
+
 def predict_order(engine, artifact_dir, order_id):
     model, info = load_artifacts(artifact_dir)
     x = _order_features(engine, order_id, artifact_dir); thr = info["threshold"]
@@ -60,7 +84,13 @@ def predict_order(engine, artifact_dir, order_id):
         factors.append({"feature": c, "value": x[c].iloc[0] if c in CAT else (None if pd.isna(x[c].iloc[0]) else round(float(x[c].iloc[0]), 2)),
                         "impact": round(delta, 4)})
     factors = sorted(factors, key=lambda f: -abs(f["impact"]))[:4]
-    return {"order_id": order_id, "risk_probability": round(p, 4), "risk_category": risk_category(p, thr), "threshold": thr,
+    sh = shap_contributions(model, x)
+    shap = [] if sh is None else [{"feature": f, "contribution_log_odds": round(float(val), 4)}
+                                  for f, val in sorted(sh.iloc[0].items(), key=lambda kv: -abs(kv[1]))[:5]]
+    return {"shap_factors": shap, "model_version": model_version(artifact_dir),
+            "predicted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "explanation_caveat": "Contributions describe the model's score, not causes of lateness. The score is not a calibrated probability.",
+            "order_id": order_id, "risk_probability": round(p, 4), "risk_category": risk_category(p, thr), "threshold": thr,
             "model": info["selected_model"], "contributing_factors": factors,
             "note": "Prioritisation signal, not a guarantee. Model has modest discriminative power (see /api/ml/model-metrics)."}
 

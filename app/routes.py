@@ -1,8 +1,9 @@
-import logging
+import json, logging
+from pathlib import Path
 from flask import Blueprint, current_app as app, jsonify, render_template, request
 from sqlalchemy import text
-from . import analytics, ai_assistant, ml_service
-from .models import Action, ActionHistory, STATUSES, PRIORITIES, now
+from . import analytics, ai_assistant, ml_service, investigation, audit
+from .models import Action, ActionHistory, Investigation, EventLog, STATUSES, PRIORITIES, now
 
 MAX_ACTIONS = 500
 bp = Blueprint("main", __name__)
@@ -33,9 +34,7 @@ def health():
     return jsonify({"status": "ok", "database": db, "orders": n, "model": model, "rag_backend": app.config["RAG"].backend, "llm_configured": bool(app.config["CFG"]["LLM_API_KEY"])})
 
 def _load():
-    try: return analytics.load_orders(app.config["ENGINE"], **_filters())
-    except ValueError: raise
-    
+    return analytics.load_orders(app.config["ENGINE"], **_filters())
 @bp.get("/api/dashboard/summary")
 def summary():
     try: df = _load()
@@ -55,7 +54,9 @@ def predict():
     body = request.get_json(silent=True) or {}
     oid = str(body.get("order_id", "")).strip().lower()
     if not oid: return err("order_id is required", 400)
-    try: return jsonify(ml_service.predict_order(app.config["ENGINE"], app.config["CFG"]["ARTIFACT_DIR"], oid))
+    try:
+        p = ml_service.predict_order(app.config["ENGINE"], app.config["CFG"]["ARTIFACT_DIR"], oid)
+        audit.prediction(app.config["SESSION"], p); return jsonify(p)
     except ml_service.OrderNotFound as e: return err(str(e), 404)
     except ml_service.ModelNotAvailable as e: return err(str(e), 503)
 
@@ -63,7 +64,8 @@ def predict():
 def anomalies():
     try: top = int(request.args.get("top", 15))
     except ValueError: return err("top must be an integer", 400)
-    df = _load()
+    try: df = _load()
+    except ValueError: return err("Invalid date filter (use YYYY-MM-DD)", 400)
     if df.empty: return jsonify({"anomalies": [], "note": "No data"})
     return jsonify({"anomalies": ml_service.anomalies(df, top=top), "note": "Anomaly means unusual vs peers; it does not imply fraud."})
 
@@ -77,7 +79,7 @@ def chat():
     msg = str((request.get_json(silent=True) or {}).get("message", "")).strip()
     if not msg: return err("message is required", 400)
     if len(msg) > 500: return err("message too long (max 500 chars)", 400)
-    return jsonify(ai_assistant.chat(msg, {"engine": app.config["ENGINE"], "cfg": app.config["CFG"], "rag": app.config["RAG"]}))
+    return jsonify(ai_assistant.chat(msg, _ctx()))
 
 @bp.get("/api/actions")
 def list_actions():
@@ -95,11 +97,12 @@ def create_action():
     if not title or len(title) > 200: return err("title is required (max 200 chars)", 400)
     pr = b.get("priority", "Medium")
     if pr not in PRIORITIES: return err(f"priority must be one of {PRIORITIES}", 400)
-    if not b.get("confirmed"): return err("Human confirmation required: send confirmed=true", 400)
+    if b.get("confirmed") is not True: return err("Human confirmation required: send confirmed=true", 400)
     with app.config["SESSION"]() as s:
         if s.query(Action).count() >= MAX_ACTIONS: return err("Action limit reached; resolve/clean up existing actions", 409)
         a = Action(title=title, description=str(b.get("description", ""))[:2000], priority=pr, owner=str(b.get("owner", ""))[:80], source=str(b.get("source", "manual"))[:40])
         s.add(a); s.flush(); s.add(ActionHistory(action_id=a.id, event="Created (Open)")); s.commit(); s.refresh(a)
+        audit.event(app.config["SESSION"], "action_created", id=a.id, source=a.source)
         return jsonify(a.to_dict(True)), 201
 
 @bp.patch("/api/actions/<int:aid>")
@@ -116,4 +119,40 @@ def update_action(aid):
             s.add(ActionHistory(action_id=a.id, event=f"Owner set to '{str(b['owner'])[:80]}'")); a.owner = str(b["owner"])[:80]
         if "status" not in b and "owner" not in b: return err("Provide status and/or owner", 400)
         a.updated_at = now(); s.commit(); s.refresh(a)
+        audit.event(app.config["SESSION"], "action_updated", id=a.id, status=a.status)
         return jsonify(a.to_dict(True))
+
+def _ctx():
+    return {"engine": app.config["ENGINE"], "cfg": app.config["CFG"], "rag": app.config["RAG"], "sessions": app.config["SESSION"]}
+
+@bp.post("/api/investigations")
+def investigate():
+    q = str((request.get_json(silent=True) or {}).get("question", "")).strip()
+    if not q or len(q) > 500: return err("question is required (max 500 chars)", 400)
+    r = investigation.run(_ctx(), q)
+    return err(r["error"], 404) if "error" in r else (jsonify(r), 201)
+
+@bp.get("/api/investigations")
+def list_investigations():
+    with app.config["SESSION"]() as s:
+        rows = s.query(Investigation).order_by(Investigation.id.desc()).limit(50).all()
+        return jsonify({"investigations": [{"id": r.id, "seller_id": r.seller_id, "status": r.status, "decided_by": r.decided_by,
+                                             "action_id": r.action_id, "created_at": r.created_at.isoformat()} for r in rows]})
+
+@bp.post("/api/investigations/<int:iid>/decision")
+def decision(iid):
+    b = request.get_json(silent=True) or {}
+    who = str(b.get("approver", "")).strip()[:80]
+    if b.get("decision") not in ("approve", "reject") or not who: return err("decision (approve|reject) and approver are required", 400)
+    res, code = investigation.decide(app.config["SESSION"], iid, b["decision"], who)
+    return (jsonify(res), code) if res else err("Investigation not found" if code == 404 else "Already decided", code)
+
+@bp.get("/api/events")
+def events():
+    with app.config["SESSION"]() as s:
+        return jsonify({"events": [{"event": e.event, "detail": e.detail, "at": e.at.isoformat()} for e in s.query(EventLog).order_by(EventLog.id.desc()).limit(100)]})
+
+@bp.get("/api/ml/monitoring")
+def monitoring():
+    f = Path(app.config["CFG"]["ARTIFACT_DIR"]) / "monitoring.json"
+    return jsonify(json.loads(f.read_text())) if f.exists() else err("Run: python -m scripts.monitor", 503)

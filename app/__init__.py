@@ -9,7 +9,7 @@ def create_app(overrides=None):
     cfg = get_config(overrides)
     app = Flask(__name__)
     engine = make_engine(cfg["DATABASE_URL"])
-    app.config.update(CFG=cfg, ENGINE=engine, SESSION=make_session_factory(engine), RAG=PolicyIndex(cfg["DOCS_DIR"]))
+    app.config.update(CFG=cfg, ENGINE=engine, SESSION=make_session_factory(engine), RAG=PolicyIndex(cfg["DOCS_DIR"], cfg["KNOWLEDGE_FILE"]))
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024  # reject oversized request bodies
     from werkzeug.middleware.proxy_fix import ProxyFix
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # correct client IP behind a hosting proxy

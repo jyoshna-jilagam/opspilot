@@ -1,12 +1,12 @@
 flowchart LR
-  CSV[Raw CSVs] --> P[prepare_data.py] --> DB[(SQLite)]
-  P --> T[train_delivery.py] --> A[(Model artifacts)]
-  B[Browser: Bootstrap + Plotly + fetch] <--> F[Flask routes.py]
-  F --> AN[analytics.py] --> DB
-  F --> ML[ml_service.py] --> A
-  ML --> DB
-  F --> AS[ai_assistant.py: whitelisted tools] --> AN
-  AS --> ML
-  AS --> R[rag.py policy index]
-  AS -.optional.-> LLM[LLM API]
-  F --> ACT[Actions + audit history] --> DB
+  UI[Browser: 5 pages] --> API[Flask: validation, rate limit, optional Basic auth]
+  API --> AN[Analytics] --> DB[(SQLite)]
+  API --> ML[XGBoost + SHAP] --> ART[(Model artifacts)]
+  API --> AD[Isolation Forest] --> DB
+  API --> INV[Investigation: fixed tool list]
+  INV --> AN & ML & AD & RAG
+  API --> RAG[BM25 + FAISS, abstention] --> KB[(PDF chunks + sample TXT)]
+  PDF[3 PDFs] -->|scripts/ingest_pdfs.py| KB
+  INV -->|proposal| H{Human approve or reject}
+  H -->|approve| ACT[Action + history] --> DB
+  API --> LOG[Event and prediction logs] --> DB

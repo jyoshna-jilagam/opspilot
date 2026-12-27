@@ -12,4 +12,5 @@ joblib==1.6.0
 gunicorn==27.0.1
 waitress==3.0.2
 pytest==9.1.1
-# optional, better RAG (falls back to TF-IDF if absent): sentence-transformers, faiss-cpu
+faiss-cpu==1.16.1
+# optional MiniLM embeddings (untested here): pip install fastembed, then set OPSPILOT_EMBEDDINGS=minilm
